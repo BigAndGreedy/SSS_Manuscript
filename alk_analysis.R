@@ -417,13 +417,17 @@ bars_s4 = triple_stats_no_labels(s4_alk_mse, 300, 0.025, 0.08, do_bottom_labels 
 bars_aligned = align_plots(bars_jt, bars_mn, bars_s3, bars_s4, align = "h")
 # bars_aligned = align_plots(jt_plt_alk, mn_plt_alk, s3_plt_alk, s4_plt_alk)
 
-ggdraw(xlim = c(-0.1,2), ylim = c(-0.1,2)) +
+ggdraw(xlim = c(-0.12,2), ylim = c(-0.06,2)) +
   draw_plot(bars_aligned[[1]], x=0, y=1) +
   draw_plot(bars_aligned[[2]], x=1, y=1) +
   draw_plot(bars_aligned[[3]], x=0, y=0) +
   draw_plot(bars_aligned[[4]], x=1, y=0) +
   draw_label(label = "Sampling type", x = 1, y = 0, size = 25) + 
-  draw_label(label = "Average MSE by statistic", x = -0.08, y = 1, angle = 90, size = 25)
+  draw_label(label = "Average MSE by statistic", x = -0.08, y = 1, angle = 90, size = 25) +
+  draw_label(label = "A", x = 0.1, y = 1.98, size =20, fontface = "bold") +
+  draw_label(label = "B", x = 1.05, y = 1.98, size =20, fontface = "bold") +
+  draw_label(label = "C", x = 0.1, y = 0.98, size =20, fontface = "bold") +
+  draw_label(label = "D", x = 1.05, y = 0.98, size =20, fontface = "bold") 
 
 save_plot("./plots/quad_bars_big_monster.jpg", last_plot(), ncol = 2, nrow = 6)
 
