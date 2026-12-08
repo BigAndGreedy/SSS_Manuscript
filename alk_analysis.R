@@ -322,7 +322,8 @@ plot_avg_MSE_bars = function(df, stat, y_max)
     geom_col(aes(x = Type, y = Avg_MSE, color = Type, fill = Type)) +
     theme_classic(base_size = 15) +
     guides(fill = "none", color = "none") +
-    scale_y_continuous(expand = expansion(mult = 0), limits = c(0, y_max)) +
+    scale_y_continuous(expand = expansion(mult = 0), limits = c(0, y_max), 
+                       breaks = c(0, y_max/2, y_max)) +
     scale_x_discrete(labels = type_labs) +
     ylab("Average MSE")  +
     theme(axis.text.x = element_text(vjust = 1, size = 15, color = "black"),
@@ -355,57 +356,76 @@ plot_triple_stats = function(df, ylim_Linf, ylim_k, ylim_RCD)
 }
 
 ## saving plots:
-plot_triple_stats(jt_alk_mse, 3000, 0.0065, 0.08)
+jt_plt_alk = plot_triple_stats(jt_alk_mse, 3000, 0.0065, 0.08)
 
-save_plot("./plots/jt_avgMSE_quadbars.jpeg", last_plot(), ncol = 1, nrow = 3)
+save_plot("./plots/jt_avgMSE_quadbars.jpeg", jt_plt_alk, ncol = 1, nrow = 3)
 
-plot_triple_stats(mn_alk_mse, 220, 0.03, 0.025)
+mn_plt_alk = plot_triple_stats(mn_alk_mse, 220, 0.03, 0.025)
 
-save_plot("./plots/mn_avgMSE_quadbars.jpeg", last_plot(), ncol = 1, nrow = 3)
+save_plot("./plots/mn_avgMSE_quadbars.jpeg", mn_plt_alk, ncol = 1, nrow = 3)
 
-plot_triple_stats(s3_alk_mse, 425, 0.008, 0.025)
+s3_plt_alk = plot_triple_stats(s3_alk_mse, 425, 0.008, 0.025)
 
-save_plot("./plots/s3_avgMSE_quadbars.jpeg", last_plot(), ncol = 1, nrow = 3)
+save_plot("./plots/s3_avgMSE_quadbars.jpeg", s3_plt_alk, ncol = 1, nrow = 3)
 
-plot_triple_stats(s4_alk_mse, 300, 0.025, 0.08)
+s4_plt_alk = plot_triple_stats(s4_alk_mse, 300, 0.025, 0.08)
 
-save_plot("./plots/s4_avgMSE_quadbars.jpeg", last_plot(), ncol = 1, nrow = 3)
+save_plot("./plots/s4_avgMSE_quadbars.jpeg", s4_plt_alk, ncol = 1, nrow = 3)
 
 
 ## combine plots into one monster figure to use if need arises
 
-# triple_stats_no_labels = function(df, ylim_Linf, ylim_k, ylim_RCD)
-# {
-#   pL = plot_avg_MSE_bars(df, "L_inf", ylim_Linf) + xlab("") + ylab("") + 
-#     scale_x_discrete(labels = c("","","","","","")) 
-#   pK = plot_avg_MSE_bars(df, "k", ylim_k) + xlab("") + ylab("") + 
-#     scale_x_discrete(labels = c("","","","","","")) 
-#   pR = plot_avg_MSE_bars(df, "RCD", ylim_RCD) + xlab("") + ylab("") + 
-#     scale_x_discrete(labels = c("","","","","","")) 
-#   
-#   aligned = align_plots(pR, pK, pL, align = "v")
-#   
-#   ggdraw(xlim = c(0 ,1), ylim = c(0,3)) + 
-#     draw_plot(aligned[[1]], x = 0, y = 0) +
-#     draw_plot(aligned[[2]], x = 0, y = 1) + 
-#     draw_plot(aligned[[3]], x = 0, y = 2) 
-# }
+triple_stats_no_labels = function(df, ylim_Linf, ylim_k, ylim_RCD, do_bottom_labels = F,
+                                  side_margin = 0)
+{
+  pL = plot_avg_MSE_bars(df, "L_inf", ylim_Linf) + xlab("") + ylab("") +
+    scale_x_discrete(labels = c("","","","","","")) +
+    theme(axis.text.x = element_text(vjust = 1, size = 12, color = "black"),
+          axis.text.y = element_text(size = 12, color = "black"))
+  pK = plot_avg_MSE_bars(df, "k", ylim_k) + xlab("") + ylab("") +
+    scale_x_discrete(labels = c("","","","","","")) +
+    theme(axis.text.x = element_text(vjust = 1, size = 12, color = "black"),
+          axis.text.y = element_text(size = 12, color = "black"))
+  pR = plot_avg_MSE_bars(df, "RCD", ylim_RCD) + xlab("") + ylab("") +
+    scale_x_discrete(labels = c("","","","","","")) +
+    theme(axis.text.x = element_text(vjust = 0.5, size = 15, color = "black", angle = -45),
+          axis.text.y = element_text(size = 12, color = "black"))
+  if(do_bottom_labels == TRUE)
+  {
+    pR = pR + scale_x_discrete(labels = type_labs) 
+  }
+  
+  aligned = align_plots(pR, pK, pL, align = "v")
+
+  ggdraw(xlim = c(side_margin ,1), ylim = c(0,3)) +
+    draw_plot(aligned[[1]], x = 0, y = 0) +
+    draw_plot(aligned[[2]], x = 0, y = 1) +
+    draw_plot(aligned[[3]], x = 0, y = 2)
+}
+
+bars_jt = triple_stats_no_labels(jt_alk_mse, 3000, 0.0065, 0.08, side_margin = -0.05) +
+  draw_label(label = expression(L[infinity]), x = 0, y = 2.5, size = 19) + 
+  draw_label(label = expression(k), x = 0, y = 1.5,, size = 19)  +
+  draw_label(label = expression(RCD), x = 0, y = 0.5,, size = 19)
+bars_mn = triple_stats_no_labels(mn_alk_mse, 220, 0.03, 0.025)
+bars_s3 = triple_stats_no_labels(s3_alk_mse, 425, 0.008, 0.025, do_bottom_labels = T, side_margin = -0.05) +
+  draw_label(label = expression(L[infinity]), x = 0, y = 2.5, size = 19) + 
+  draw_label(label = expression(k), x = 0, y = 1.5,, size = 19)  +
+  draw_label(label = expression(RCD), x = 0, y = 0.5,, size = 19)
+bars_s4 = triple_stats_no_labels(s4_alk_mse, 300, 0.025, 0.08, do_bottom_labels = T)
 # 
-# bars_jt = triple_stats_no_labels(jt_alk_mse, 3000, 0.0065, 0.08)
-# bars_mn = triple_stats_no_labels(mn_alk_mse, 220, 0.03, 0.025)
-# bars_s3 = triple_stats_no_labels(s3_alk_mse, 425, 0.008, 0.025)
-# bars_s4 = triple_stats_no_labels(s4_alk_mse, 300, 0.025, 0.08)
-# 
-# bars_aligned = align_plots(bars_jt, bars_mn, bars_s3, bars_s4, align = "h")
-# 
-# ggdraw(xlim = c(0,4), ylim = c(0,1)) +
-#   draw_plot(bars_aligned[[1]], x=0, y=0) + 
-#   draw_plot(bars_aligned[[2]], x=1, y=0) +
-#   draw_plot(bars_aligned[[3]], x=2, y=0) + 
-#   draw_plot(bars_aligned[[4]], x=3, y=0)
-# 
-# plot_grid(bars_jt, NULL, bars_mn, bars_s3, bars_s4, 
-#           rel_widths = c(1, 0, 1, 1, 1), nrow = 1)
+bars_aligned = align_plots(bars_jt, bars_mn, bars_s3, bars_s4, align = "h")
+# bars_aligned = align_plots(jt_plt_alk, mn_plt_alk, s3_plt_alk, s4_plt_alk)
+
+ggdraw(xlim = c(-0.1,2), ylim = c(-0.1,2)) +
+  draw_plot(bars_aligned[[1]], x=0, y=1) +
+  draw_plot(bars_aligned[[2]], x=1, y=1) +
+  draw_plot(bars_aligned[[3]], x=0, y=0) +
+  draw_plot(bars_aligned[[4]], x=1, y=0) +
+  draw_label(label = "Sampling type", x = 1, y = 0, size = 25) + 
+  draw_label(label = "Average MSE by statistic", x = -0.08, y = 1, angle = 90, size = 25)
+
+save_plot("./plots/quad_bars_big_monster.jpg", last_plot(), ncol = 2, nrow = 6)
 
 #############################
 
